@@ -1,0 +1,6 @@
+node_modules/
+dist/
+tests/
+engine/*.exe
+engine/*.dll
+engine/model.bin.gz

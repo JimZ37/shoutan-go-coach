@@ -1,0 +1,18 @@
+{
+  "name": "go-coach",
+  "version": "1.5.4",
+  "description": "与本地 KataGo 在 24 路棋盘上练棋，查看三处候选、局面胜率与中文棋理解说。",
+  "author": { "name": "Local developer" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "手谈 · 围棋教练",
+    "shortDescription": "24 路指导棋、自弈推演、数气与势力变化",
+    "longDescription": "执黑与教练练习，从棋盘上理解气、提子与先手。用本地 KataGo 估算候选胜率，在明显失误时回到关键的一手。",
+    "developerName": "Local developer",
+    "category": "Education",
+    "capabilities": [],
+    "composerIcon": "./web/favicon.svg",
+    "logo": "./web/favicon.svg",
+    "defaultPrompt": ["打开围棋教练，和我下一盘指导棋。"]
+  }
+}

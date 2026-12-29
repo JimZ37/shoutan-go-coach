@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6ef">
+  <title>手谈 · 围棋教练</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/teaching-board.css">
+  <script defer src="/teaching-board.js"></script>
+  <script defer src="/teaching.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9 4v16m6-16v16M4 9h16M4 15h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.3C9.3 4.3 5.7 4.1 2.9 5v14c3.5-1.1 6.3-.6 9.1 1.4 2.8-2 5.6-2.5 9.1-1.4V5c-2.8-.9-6.4-.7-9.1 1.3ZM12 6.5v13.7"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 .4 6M4 4v5h5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8.5 5.5-5.5 5 5.5 4.8M3.5 10.5h10.7c3.8 0 5.8 1.8 5.8 5.3 0 1.1-.3 2.3-.6 2.8"/></symbol>
+  <symbol id="i-pass" viewBox="0 0 24 24"><path d="m5 5 9 7-9 7V5Z"/><path d="M18.5 5v14"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M7.1 14.2a7 7 0 1 1 9.8 0c-1.2 1.2-1.5 2.2-1.6 3.7H8.7c-.1-1.5-.4-2.5-1.6-3.7ZM9 21h6M10 10.5l2 2 2-2M12 12.5v5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 9a8.2 8.2 0 1 1-.1 5M3.5 4.5v5h5M12 7.5v5l3.2 2"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4.5 19.5c1.6-4.4 4.7-8.4 9.4-11.2M6 16.5C2.8 8.4 11.8 6.2 19.5 3.8c.6 8.5-3.4 15.8-11.8 13.6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.4"/><path d="m15 15 5.5 5.5M7 10h6m-3-3v6"/></symbol>
+</defs></svg>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><img src="/favicon.svg" alt="" width="40" height="40"><b>手谈</b><span class="brand-divider"></span><span>围棋教练</span></div>
+    <nav aria-label="棋室操作">
+      <button class="nav-button" id="guide-open"><svg class="ico"><use href="#i-book"/></svg>入门棋书</button>
+      <button class="nav-button outlined" id="new-game"><svg class="ico"><use href="#i-reset"/></svg><span id="new-label">新开一局</span></button>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div><h1><span id="room-name">二十四路练习室</span><span class="seal" aria-hidden="true">习棋</span></h1><p id="room-help">你执黑棋，教练执白棋。点选交叉点，开始你的下一手。</p><button id="legacy-game" class="text-link" hidden>继续旧九路棋局</button></div>
+    <div class="rules-meta"><svg class="ico"><use href="#i-grid"/></svg><span id="size-label">24 × 24</span><i></i>中国规则</div>
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <div class="workspace">
+    <section class="panel board-card" aria-labelledby="board-title">
+      <div class="card-head">
+        <h2 id="board-title"><svg class="ico"><use href="#i-grid"/></svg>对弈棋盘</h2>
+        <span class="turn-label" id="turn-label" role="status">正在打开棋盘</span>
+      </div>
+      <div class="board-tools"><span id="zoom-note">横纵各 24 线 · 坐标跳过 I</span><div class="view-actions"><button id="self-play" type="button" aria-pressed="false">自弈推演</button><button id="mobile-hint"><svg class="ico"><use href="#i-bulb"/></svg>提示下一步</button><button id="zoom" type="button" aria-pressed="false" aria-controls="board-window"><svg class="ico"><use href="#i-zoom"/></svg><span id="zoom-label">放大棋盘</span></button></div></div>
+      <div class="board-reading">
+        <div class="reading-tools">
+          <div class="layer-choices" role="group" aria-label="棋盘教学图层">
+            <button type="button" id="toggle-liberties" aria-pressed="true">气数</button>
+            <button type="button" id="toggle-candidates" aria-pressed="false">候选落点</button>
+            <button type="button" id="toggle-influence" aria-pressed="true">势力图</button>
+          </div>
+          <div class="field-choices" id="field-choices" role="group" aria-label="势力图显示内容">
+            <button type="button" id="field-position" aria-pressed="true">当前势力</button>
+            <button type="button" id="field-change" aria-pressed="false">本手变化</button>
+          </div>
+        </div>
+        <div class="field-legend" id="field-legend"><span><i class="field-black"></i><span id="black-key">天蓝色 · 偏黑</span></span><span><i class="field-white"></i><span id="white-key">深红 · 偏白</span></span><span id="field-caption">色块越明显，归属倾向越强。木色表示仍可争夺。</span></div>
+        <p id="liberty-readout"></p>
+        <div id="board-preview" hidden><span id="preview-label"></span><button type="button" id="preview-action" class="text-link"></button></div>
+      </div>
+      <div class="board-candidates" id="board-candidates" aria-label="定位候选落点" hidden></div>
+      <div id="line-controls" class="line-controls" hidden aria-label="候选变化演示"></div>
+      <div class="board-space">
+        <div id="board-window" class="board-window"><div id="goban" class="goban" aria-label="二十四路棋盘">
+          <div id="coordinates" aria-hidden="true"></div>
+          <svg id="lattice" class="lattice" aria-hidden="true"></svg>
+          <div class="intersections" id="board" role="grid" aria-label="棋盘交叉点，方向键移动，回车落子"></div>
+        </div></div>
+      </div>
+      <div class="board-bottom">
+        <div class="players"><span><i class="mini-stone black"></i>你<span class="color-name"> · 黑棋</span></span><span><i class="mini-stone white"></i><span id="white-owner">教练</span><span class="color-name"> · 白棋</span></span></div>
+        <div class="board-actions"><button id="undo"><svg class="ico"><use href="#i-undo"/></svg>悔棋</button><button id="redo" hidden>前进一步</button><button id="pass"><svg class="ico"><use href="#i-pass"/></svg>停一手</button></div>
+      </div>
+      <div class="history-controls" id="history-controls" aria-label="逐手回看">
+        <button id="history-first" aria-label="回看开局">开局</button><button id="history-back" aria-label="回看上一手">上一手</button>
+        <span id="history-position" role="status"></span><button id="history-next" aria-label="回看下一手">下一手</button><button id="history-live">回到实战</button>
+      </div>
+      <p id="save-status" role="status" hidden></p>
+    </section>
+    <aside class="side" aria-label="棋局讲解">
+      <section class="panel influence-panel" id="influence-panel" aria-labelledby="influence-title">
+        <h2 id="influence-title"><svg class="ico"><use href="#i-grid"/></svg>势的变化</h2>
+        <div id="influence-notes" aria-live="polite"></div>
+        <p class="estimate-note" id="estimate-note"></p>
+      </section>
+      <section class="panel coach" aria-labelledby="coach-title">
+        <div class="coach-banner">
+          <div class="coach-kicker"><svg class="ico"><use href="#i-leaf"/></svg>教练手记</div>
+          <h2 id="coach-title">落一子，观全局。</h2>
+          <span class="banner-rule" aria-hidden="true"></span>
+        </div>
+        <div class="coach-body" id="coach-body"></div>
+      </section>
+      <details class="panel records" id="records"><summary><span><svg class="ico"><use href="#i-history"/></svg>落子记录</span><span class="record-meta"><span id="record-count">共 0 手</span><svg class="ico"><use href="#i-chevron"/></svg></span></summary><div id="record-body"></div></details>
+      <div class="review-export"><button class="nav-button outlined" id="export-game" disabled>导出全局复盘</button><button id="cancel-export" class="text-link" hidden>取消导出</button><p id="export-status" role="status"></p><a id="download-review" class="text-link" hidden aria-describedby="review-privacy">下载复盘文档</a><p id="review-privacy" hidden>复盘文档包含完整棋谱。发给他人或聊天 AI 时，对方也会收到棋谱。</p></div>
+    </aside>
+  </div>
+</main>
+<dialog id="guide-dialog" aria-labelledby="guide-title" closedby="any">
+  <div class="dialog-head"><h2 id="guide-title">入门棋书</h2><form method="dialog"><button class="icon-button" aria-label="关闭棋书" autofocus><svg class="ico"><use href="#i-close"/></svg></button></form></div>
+  <div class="guide">
+    <section><h3>第一手落在哪里？</h3><p>黑棋先行。点击两条线相交的位置落子，棋子落下后便留在原处。拿不准时，点「提示下一步」比较三个候选点。</p></section>
+    <section><h3>怎样数气、提子？</h3><p>上下左右相连的同色棋子共用一组气，斜着相邻的棋子各算各的。把对手一整串棋的最后一口气填上，就能一起提走它们。</p></section>
+    <section><h3>怎样看势？</h3><p>一块棋向外伸展，能接应同伴，也能限制对手，这就是势的用处。打开「当前势力」，天蓝色偏黑、深红偏白，木色表示双方仍可争夺。切到「本手变化」，只看刚走的一手让哪些地方更偏向哪方。点「势的变化」里的坐标可以回到那一手看棋形。</p></section>
+    <section><h3>为什么有些空点下不了？</h3><p>如果一手棋既不能提掉对方，又让自己这串棋一口气也没有，就不能落子。也不能下一手让棋盘回到此前出现过的局面。</p></section>
+    <section><h3>什么时候收棋？</h3><p>先把有争议的地方走清楚。双方连续停一手便终局。教练标出判定的死子，计分时移除它们，再数各方的活子和围住的空点。白棋另加 7.5 点，点数多的一方领先。对死活有疑问，可以悔棋续下。</p></section>
+    <section><h3>怎样看胜率？</h3><p>候选点旁显示黑棋预计胜率。每次落子后，教练会比较你执棋一方的手前和手后胜率。单手下降超过 5 个百分点就会暂停讲解，例如从 42% 降到 36%。自弈时黑白双方分别判断。红色光圈标记棋盘上最近一手，× 标记正在复查的落点。</p></section>
+    <section><h3>怎样比较几种接法？</h3><p>候选下面的「演示后续」会展示最多六手参考变化。逐步前进或后退，观察气数和势力图，再点「从这里自由推演」尝试自己的走法。棋盘下方也能逐手回看实战。自弈中的悔棋逐手撤回，「前进一步」可恢复刚撤回的一手。</p></section>
+    <section><h3>教练怎样工作？</h3><p>本地 KataGo 负责应手、候选与估值，教学文字依据实际棋形、气数和变化生成。24 路超过所附模型的训练尺寸，适合粗略比较。想做深入的全局复盘，可以导出文档发给聊天中的 AI，文档包含盘面、完整棋谱和关键候选。</p></section>
+  </div>
+</dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+  <h2 id="reset-title">重新开始一局？</h2><p>当前这盘棋的落子记录会清空。</p>
+  <form method="dialog" class="dialog-actions"><button value="cancel" autofocus>留在这局</button><button class="primary" value="reset">新开一局</button></form>
+</dialog>
+</body></html>

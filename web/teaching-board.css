@@ -1,0 +1,69 @@
+#ownership-field, #sky-light {
+  position:absolute;
+  inset:var(--hit-inset);
+  width:calc(100% - 2 * var(--hit-inset));
+  height:calc(100% - 2 * var(--hit-inset));
+  pointer-events:none;
+}
+#sky-light { mix-blend-mode:plus-lighter; }
+#ownership-field[hidden], #sky-light[hidden] { display:none; }
+
+.stone[data-liberties]::before {
+  content:attr(data-liberties);
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font:650 clamp(8px, calc(49cqw / var(--size)), 23px)/1 "Segoe UI", sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:#98dfff;
+}
+.stone.white[data-liberties]::before { color:#941739; }
+.stone[data-liberties="1"] { box-shadow:0 0 0 2px #a44228, 0 2px 3px #332b244a; }
+.stone.dead[data-liberties]::before {
+  inset:auto 0 0 auto;
+  z-index:1;
+  padding:0 .15em;
+  border-radius:.2em;
+  background:#fff5e4;
+  color:#463729;
+  font-size:clamp(8px, calc(32cqw / var(--size)), 13px);
+}
+
+.intersections[data-liberty-color="black"] {
+  --liberty-light:60 183 250;
+  --liberty-rim:#2387bd;
+  --liberty-edge:#8edaff;
+}
+.intersections[data-liberty-color="white"] {
+  --liberty-light:179 31 66;
+  --liberty-rim:#9b1638;
+  --liberty-edge:#ef879a;
+}
+.point.reading-stone .stone {
+  outline:1.5px solid var(--liberty-edge);
+  outline-offset:-1px;
+}
+.point.reading-liberty::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  width:146%;
+  aspect-ratio:1;
+  border-radius:50%;
+  --liberty-ring:23%;
+  background:radial-gradient(circle closest-side,
+    rgb(var(--liberty-light) / .18) calc(var(--liberty-ring) - 1.25px),
+    var(--liberty-rim) calc(var(--liberty-ring) - 1px) var(--liberty-ring),
+    var(--liberty-edge) var(--liberty-ring) calc(var(--liberty-ring) + 1px),
+    rgb(var(--liberty-light) / .32) calc(var(--liberty-ring) + 1.5px),
+    rgb(var(--liberty-light) / .14) 55%, rgb(var(--liberty-light) / 0) 100%);
+}
+.point.reading-liberty:has(.marker, .mistake-marker)::after {
+  width:78%;
+  top:-21%;
+  left:-21%;
+  --liberty-ring:30%;
+  z-index:2;
+}
+.point:has(.stone)[aria-disabled="false"] { cursor:help; }

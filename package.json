@@ -1,0 +1,54 @@
+{
+  "name": "shoutan-go-coach",
+  "productName": "手谈围棋教练",
+  "version": "1.6.2",
+  "description": "本地围棋指导棋、自弈推演与全局复盘",
+  "author": "手谈围棋教练",
+  "private": true,
+  "main": "desktop.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "build:windows": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.shoutan.gocoach",
+    "files": [
+      "desktop.cjs",
+      "server.cjs",
+      "coach.cjs",
+      "engine.cjs",
+      "rules.cjs",
+      "influence.cjs",
+      "learning.cjs",
+      "review.cjs",
+      "web/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "engine",
+        "to": "engine"
+      }
+    ],
+    "win": {
+      "executableName": "GoCoach",
+      "icon": "web/favicon.svg",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "GoCoach-Setup-${version}-${arch}.${ext}",
+      "differentialPackage": false,
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ],
+      "createDesktopShortcut": true
+    }
+  }
+}
